@@ -7,7 +7,7 @@ import stat
 import subprocess
 import tempfile
 
-from mise_fixture import MISE, copy_config, STARTER_FILES, external_fixtures, isolated_env, put
+from mise_fixture import MISE, copy_config, external_fixtures, isolated_env, put
 
 if not all((MISE, shutil.which("zsh"))):
     raise SystemExit("mise and zsh are required")
@@ -78,7 +78,7 @@ esac
         fnox.chmod(0o755)
         env["PATH"] = str(bindir) + ":" + str(Path(MISE).parent) + ":" + env["PATH"]
 
-        external_fixtures(home)
+        external_fixtures(home, env)
 
         mise = [MISE, "-E", f"{scope},{platform}"]
         configs = json.loads(run(mise + ["config", "ls", "--json"]).stdout)
@@ -97,8 +97,8 @@ esac
         assert (home / ".aerospace.toml").exists() == (scope == "personal" and platform == "macos")
         assert (home / ".config/nvim/lua/plugins/theme.lua").exists() == (platform == "macos")
         assert ("/Applications/" in (home / ".config/git/signing-os").read_text()) == (platform == "macos")
-        for name in STARTER_FILES:
-            assert (home / ".config/nvim" / name).exists() == (platform == "macos")
+        assert (home / ".config/nvim/init.lua").is_file() == (platform == "macos")
+        assert not (home / ".config/nvim/.git").exists()
         assert (home / ".local/share/zsh/site-functions/_mise").read_text().startswith("#compdef mise")
         for name in ("alpha", "beta", "pstack-poteto-mode"):
             assert (home / ".agents/skills" / name / "SKILL.md").is_symlink()

@@ -1,14 +1,10 @@
 import os
 from pathlib import Path
 import shutil
+import subprocess
 
 REPO = Path(__file__).resolve().parents[1]
 MISE = shutil.which("mise")
-STARTER_FILES = (
-    ".gitignore", ".neoconf.json", "LICENSE", "README.md", "init.lua",
-    "lua/config/autocmds.lua", "lua/config/keymaps.lua", "lua/config/lazy.lua",
-    "lua/config/options.lua", "lua/plugins/example.lua", "stylua.toml",
-)
 
 
 def put(path, contents):
@@ -29,7 +25,21 @@ def isolated_env(home):
     return env
 
 
-def external_fixtures(home):
+def external_fixtures(home, env):
+    # Let the real macOS hook clone a local starter. Never contact GitHub in tests.
+    env.pop("MISE_NO_HOOKS", None)
+    env["GIT_ALLOW_PROTOCOL"] = "file"
+    starter = home / "starter"
+    put(starter / "init.lua", "starter init")
+    put(starter / "lua/config/options.lua", "starter options")
+    put(starter / ".hidden", "starter dotfile")
+    for args in (["init", "--quiet"], ["add", "."],
+                 ["-c", "user.name=Test", "-c", "user.email=test@example.invalid",
+                  "commit", "--quiet", "-m", "starter"]):
+        subprocess.run(["git", "-C", str(starter), *args], env=env, check=True)
+    env["GIT_CONFIG_GLOBAL"] = str(home / "fixture.gitconfig")
+    put(home / "fixture.gitconfig", f'[url "{starter.as_uri()}"]\n    insteadOf = https://github.com/LazyVim/starter.git\n')
+
     external = home / ".local/share/mise-externals"
     for category, name in (("productivity", "alpha"), ("engineering", "beta")):
         put(external / f"mattpocock-skills/skills/{category}/{name}/SKILL.md", name)
@@ -39,8 +49,6 @@ def external_fixtures(home):
     put(external / "diagram-design/skills/diagram-design/SKILL.md", "diagram")
     for name in ("deslop", "fix-merge-conflicts", "thermo-nuclear-code-quality-review"):
         put(external / "cursor-plugins/cursor-team-kit/skills" / name / "SKILL.md", name)
-    for name in STARTER_FILES:
-        put(external / "lazyvim-starter" / name, f"starter {name}\n")
     return external
 
 

@@ -2,23 +2,12 @@
 # The system shell is already listed in /etc/shells even with Homebrew first on PATH.
 login_shell = "/bin/zsh"
 
+[bootstrap.hooks.pre-dotfiles]
+description = "Install LazyVim on first setup"
+run = 'sh "$HOME/.config/mise/scripts/setup-lazyvim.sh"'
+
 [dotfiles]
 "~/.config/git/signing-os" = { source = "files/git/signing-macos", mode = "copy" }
 "~/.ssh/agent.conf" = { source = "files/ssh/agent-macos", mode = "copy", permissions = "0600" }
 "~/.aerospace.toml" = { source = "files/aerospace/aerospace.toml", mode = "copy", variants = [{ profile = "personal" }] }
 "~/.config/nvim/lua/plugins/theme.lua" = { source = "files/neovim/theme.lua", mode = "copy" }
-
-"~/.config/nvim/.gitignore" = { source = "~/.local/share/mise-externals/lazyvim-starter/.gitignore", mode = "copy", create_if_missing = true }
-"~/.config/nvim/.neoconf.json" = { source = "~/.local/share/mise-externals/lazyvim-starter/.neoconf.json", mode = "copy", create_if_missing = true }
-"~/.config/nvim/LICENSE" = { source = "~/.local/share/mise-externals/lazyvim-starter/LICENSE", mode = "copy", create_if_missing = true }
-"~/.config/nvim/README.md" = { source = "~/.local/share/mise-externals/lazyvim-starter/README.md", mode = "copy", create_if_missing = true }
-"~/.config/nvim/init.lua" = { source = "~/.local/share/mise-externals/lazyvim-starter/init.lua", mode = "copy", create_if_missing = true }
-"~/.config/nvim/lua/config/autocmds.lua" = { source = "~/.local/share/mise-externals/lazyvim-starter/lua/config/autocmds.lua", mode = "copy", create_if_missing = true }
-"~/.config/nvim/lua/config/keymaps.lua" = { source = "~/.local/share/mise-externals/lazyvim-starter/lua/config/keymaps.lua", mode = "copy", create_if_missing = true }
-"~/.config/nvim/lua/config/lazy.lua" = { source = "~/.local/share/mise-externals/lazyvim-starter/lua/config/lazy.lua", mode = "copy", create_if_missing = true }
-"~/.config/nvim/lua/config/options.lua" = { source = "~/.local/share/mise-externals/lazyvim-starter/lua/config/options.lua", mode = "copy", create_if_missing = true }
-"~/.config/nvim/lua/plugins/example.lua" = { source = "~/.local/share/mise-externals/lazyvim-starter/lua/plugins/example.lua", mode = "copy", create_if_missing = true }
-"~/.config/nvim/stylua.toml" = { source = "~/.local/share/mise-externals/lazyvim-starter/stylua.toml", mode = "copy", create_if_missing = true }
-
-[bootstrap.repos]
-"~/.local/share/mise-externals/lazyvim-starter" = { url = "https://github.com/LazyVim/starter.git" }

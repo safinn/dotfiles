@@ -6,7 +6,7 @@ import subprocess
 import tempfile
 import unittest
 
-from mise_fixture import MISE, REPO, STARTER_FILES, external_fixtures, isolated_env, put
+from mise_fixture import MISE, REPO, external_fixtures, isolated_env, put
 
 
 @unittest.skipUnless(MISE, "mise is required")
@@ -18,13 +18,13 @@ class NativeDeploymentTest(unittest.TestCase):
         self.env = isolated_env(self.home)
         config = self.home / ".config/mise"
         put(config / "config.toml", "[settings]\nexperimental = true\n")
-        for folder in ("vendor", "files"):
+        for folder in ("vendor", "files", "scripts"):
             shutil.copytree(REPO / folder, config / folder)
         for fragment in ("externals", "dotfiles"):
             name = f"conf.d/{fragment}.toml"
             put(config / name, (REPO / name).read_text())
         shutil.copy2(REPO / "config.macos.toml", config)
-        self.external = external_fixtures(self.home)
+        self.external = external_fixtures(self.home, self.env)
 
     def mise(self, *args, success=True):
         result = subprocess.run([MISE, "-E", "macos", *args], env=self.env,
@@ -74,25 +74,43 @@ class NativeDeploymentTest(unittest.TestCase):
         self.mise("dot", "apply", success=False)
         self.assertEqual(target.read_text(), "local shell edit\n")
 
-    def test_lazyvim_seeds_missing_files_and_preserves_edits_and_generated_files(self):
-        self.mise("dot", "apply")
+    def test_lazyvim_installs_once_before_theme_and_leaves_no_checkout(self):
         nvim = self.home / ".config/nvim"
-        for name in STARTER_FILES:
-            self.assertEqual((nvim / name).read_text(), f"starter {name}\n")
-            put(self.external / "lazyvim-starter" / name, "upstream changed\n")
+        self.mise("bootstrap", "--only", "dotfiles", "--dry-run")
+        self.assertFalse(nvim.exists())
+        self.mise("bootstrap", "--only", "dotfiles")
+        self.assertEqual((nvim / "init.lua").read_text(), "starter init")
+        self.assertEqual((nvim / ".hidden").read_text(), "starter dotfile")
+        self.assertFalse((nvim / ".git").exists())
+        self.assertEqual((nvim / "lua/plugins/theme.lua").read_bytes(),
+                         (REPO / "files/neovim/theme.lua").read_bytes())
+
         put(nvim / "init.lua", "local edit")
         put(nvim / "lazy-lock.json", "generated")
         (nvim / "lua/config/options.lua").unlink()
-        self.mise("dot", "apply")
+        (self.home / "starter").rename(self.home / "offline")
         self.mise("dot", "apply")
         self.assertEqual((nvim / "init.lua").read_text(), "local edit")
         self.assertEqual((nvim / "lazy-lock.json").read_text(), "generated")
-        self.assertEqual((nvim / "lua/config/options.lua").read_text(), "upstream changed\n")
-        for name in STARTER_FILES:
-            if name not in ("init.lua", "lua/config/options.lua"):
-                self.assertEqual((nvim / name).read_text(), f"starter {name}\n")
-        self.assertEqual((nvim / "lua/plugins/theme.lua").read_bytes(),
-                         (REPO / "files/neovim/theme.lua").read_bytes())
+        self.assertFalse((nvim / "lua/config/options.lua").exists())
+
+    def test_lazyvim_skips_existing_config_without_init_lua(self):
+        nvim = self.home / ".config/nvim"
+        put(nvim / ".git/config", "existing repository")
+        self.mise("dot", "apply")
+        self.assertEqual((nvim / ".git/config").read_text(), "existing repository")
+        self.assertFalse((nvim / "init.lua").exists())
+        self.assertTrue((nvim / "lua/plugins/theme.lua").exists())
+
+    def test_lazyvim_failed_clone_is_retryable(self):
+        nvim = self.home / ".config/nvim"
+        (self.home / "starter").rename(self.home / "offline")
+        self.mise("dot", "apply", success=False)
+        self.assertFalse(nvim.exists())
+        self.assertFalse(list(nvim.parent.glob(".lazyvim.*")))
+        (self.home / "offline").rename(self.home / "starter")
+        self.mise("dot", "apply")
+        self.assertTrue((nvim / "init.lua").is_file())
 
     def test_bootstrap_selects_zsh_in_preview_and_runs_completion_dependency(self):
         before = json.loads(self.mise("bootstrap", "user", "status", "--json").stdout)

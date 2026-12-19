@@ -82,7 +82,7 @@ class BootstrapTest(unittest.TestCase):
         copy_config(source)
         self.executable("op", 'echo called >> "$HOME/auth"; exit 1')
         self.executable("fnox", 'echo called >> "$HOME/auth"; printf mock')
-        external_fixtures(self.home)
+        external_fixtures(self.home, self.env)
         self.commit_fixture(source)
         env = {**self.env, "DOTFILES_REPO": str(source)}
         cmd = ["/bin/bash", str(REPO / "bootstrap.sh"), "work", "--only", "accounts", "--yes"]
