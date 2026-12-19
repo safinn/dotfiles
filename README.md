@@ -72,7 +72,7 @@ Mise manages macOS formulae and casks directly. Review an existing Homebrew inst
 
 Add a shared tool with `mise use --path ~/.config/mise/config.toml TOOL`. Keep machine-specific requests in the ignored `config.local.toml`. New `mise use --global` requests default there. Updating an existing tool can edit its original declaration.
 
-On macOS, the first dotfile apply installs the [LazyVim starter](https://github.com/LazyVim/starter) only when `~/.config/nvim` is absent. It removes the starter's Git metadata. Mise manages only [theme.lua](files/neovim/theme.lua) inside Neovim. Later runs leave other files alone, including edits and deletions.
+On macOS, `mise bootstrap` fetches the [LazyVim starter](https://github.com/LazyVim/starter) into `~/.local/share/mise-externals/lazyvim-starter`. Before applying dotfiles, mise copies the starter's tracked files into `~/.config/nvim` only if that directory is absent. Git metadata stays in the external checkout. Mise manages only [theme.lua](files/neovim/theme.lua) inside Neovim, so updates preserve your other edits and deletions. For first-time setup with just these phases, run `mise bootstrap --only repos,dotfiles`.
 
 External repositories live under `~/.local/share/mise-externals` and refresh explicitly with `--update`. Save changes in those checkouts before updating. The customised pstack snapshot stays pinned in [vendor/](vendor/) with its licences. It does not follow upstream automatically. Native Codex agent setup is separate.
 

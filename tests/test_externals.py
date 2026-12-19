@@ -18,7 +18,7 @@ class NativeDeploymentTest(unittest.TestCase):
         self.env = isolated_env(self.home)
         config = self.home / ".config/mise"
         put(config / "config.toml", "[settings]\nexperimental = true\n")
-        for folder in ("vendor", "files", "scripts"):
+        for folder in ("vendor", "files"):
             shutil.copytree(REPO / folder, config / folder)
         for fragment in ("externals", "dotfiles"):
             name = f"conf.d/{fragment}.toml"
@@ -74,11 +74,20 @@ class NativeDeploymentTest(unittest.TestCase):
         self.mise("dot", "apply", success=False)
         self.assertEqual(target.read_text(), "local shell edit\n")
 
-    def test_lazyvim_installs_once_before_theme_and_leaves_no_checkout(self):
+    def test_lazyvim_clones_external_and_installs_once_before_theme(self):
+        # Keep the macOS repo declaration and redirect only its download to a local Git repo.
+        (self.home / ".config/mise/conf.d/externals.toml").unlink()
+        checkout = self.external / "lazyvim-starter"
+        origin = checkout.rename(self.home / "starter")
+        self.env["GIT_CONFIG_GLOBAL"] = str(self.home / "fixture.gitconfig")
+        put(self.home / "fixture.gitconfig",
+            f'[url "{origin.as_uri()}"]\n    insteadOf = https://github.com/LazyVim/starter.git\n')
         nvim = self.home / ".config/nvim"
-        self.mise("bootstrap", "--only", "dotfiles", "--dry-run")
+        self.mise("bootstrap", "--only", "repos,dotfiles", "--dry-run")
+        self.assertFalse(checkout.exists())
         self.assertFalse(nvim.exists())
-        self.mise("bootstrap", "--only", "dotfiles")
+        self.mise("bootstrap", "--only", "repos,dotfiles")
+        self.assertTrue((checkout / ".git").is_dir())
         self.assertEqual((nvim / "init.lua").read_text(), "starter init")
         self.assertEqual((nvim / ".hidden").read_text(), "starter dotfile")
         self.assertFalse((nvim / ".git").exists())
@@ -88,7 +97,7 @@ class NativeDeploymentTest(unittest.TestCase):
         put(nvim / "init.lua", "local edit")
         put(nvim / "lazy-lock.json", "generated")
         (nvim / "lua/config/options.lua").unlink()
-        (self.home / "starter").rename(self.home / "offline")
+        origin.rename(self.home / "offline")
         self.mise("dot", "apply")
         self.assertEqual((nvim / "init.lua").read_text(), "local edit")
         self.assertEqual((nvim / "lazy-lock.json").read_text(), "generated")
@@ -102,15 +111,16 @@ class NativeDeploymentTest(unittest.TestCase):
         self.assertFalse((nvim / "init.lua").exists())
         self.assertTrue((nvim / "lua/plugins/theme.lua").exists())
 
-    def test_lazyvim_failed_clone_is_retryable(self):
+    def test_lazyvim_missing_external_is_retryable_and_copies_only_tracked_files(self):
         nvim = self.home / ".config/nvim"
-        (self.home / "starter").rename(self.home / "offline")
+        checkout = self.external / "lazyvim-starter"
+        checkout.rename(self.home / "offline")
         self.mise("dot", "apply", success=False)
         self.assertFalse(nvim.exists())
-        self.assertFalse(list(nvim.parent.glob(".lazyvim.*")))
-        (self.home / "offline").rename(self.home / "starter")
+        (self.home / "offline").rename(checkout)
         self.mise("dot", "apply")
         self.assertTrue((nvim / "init.lua").is_file())
+        self.assertFalse((nvim / "untracked").exists())
 
     def test_bootstrap_selects_zsh_in_preview_and_runs_completion_dependency(self):
         before = json.loads(self.mise("bootstrap", "user", "status", "--json").stdout)

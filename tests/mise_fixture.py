@@ -26,10 +26,11 @@ def isolated_env(home):
 
 
 def external_fixtures(home, env):
-    # Let the real macOS hook clone a local starter. Never contact GitHub in tests.
+    # Dotfile-only runs expect the repositories to be present already.
     env.pop("MISE_NO_HOOKS", None)
     env["GIT_ALLOW_PROTOCOL"] = "file"
-    starter = home / "starter"
+    external = home / ".local/share/mise-externals"
+    starter = external / "lazyvim-starter"
     put(starter / "init.lua", "starter init")
     put(starter / "lua/config/options.lua", "starter options")
     put(starter / ".hidden", "starter dotfile")
@@ -37,10 +38,8 @@ def external_fixtures(home, env):
                  ["-c", "user.name=Test", "-c", "user.email=test@example.invalid",
                   "commit", "--quiet", "-m", "starter"]):
         subprocess.run(["git", "-C", str(starter), *args], env=env, check=True)
-    env["GIT_CONFIG_GLOBAL"] = str(home / "fixture.gitconfig")
-    put(home / "fixture.gitconfig", f'[url "{starter.as_uri()}"]\n    insteadOf = https://github.com/LazyVim/starter.git\n')
+    put(starter / "untracked", "local checkout only")
 
-    external = home / ".local/share/mise-externals"
     for category, name in (("productivity", "alpha"), ("engineering", "beta")):
         put(external / f"mattpocock-skills/skills/{category}/{name}/SKILL.md", name)
         put(external / f"mattpocock-skills/skills/{category}/README.md", category)

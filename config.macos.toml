@@ -2,9 +2,16 @@
 # The system shell is already listed in /etc/shells even with Homebrew first on PATH.
 login_shell = "/bin/zsh"
 
+[bootstrap.repos]
+"~/.local/share/mise-externals/lazyvim-starter" = { url = "https://github.com/LazyVim/starter.git" }
+
 [bootstrap.hooks.pre-dotfiles]
 description = "Install LazyVim on first setup"
-run = 'sh "$HOME/.config/mise/scripts/setup-lazyvim.sh"'
+run = '''
+if [ ! -e "$HOME/.config/nvim" ] && [ ! -L "$HOME/.config/nvim" ]; then
+    git -C "$HOME/.local/share/mise-externals/lazyvim-starter" checkout-index -a --prefix="$HOME/.config/nvim/"
+fi
+'''
 
 [dotfiles]
 "~/.config/git/signing-os" = { source = "files/git/signing-macos", mode = "copy" }
