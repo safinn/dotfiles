@@ -83,16 +83,3 @@ External repositories live under `~/.local/share/mise-externals` and refresh exp
 3. Run the launcher with the same profile for full setup. Review any conflicts instead of forcing replacements. To recover an old skill, remove or exclude its managed declaration, remove only the managed links for that name, and restore the backed-up directory into an empty destination.
 
 A profile determines what gets applied. Switching profiles does not uninstall previous apps or delete previously written private files. Review those explicitly when repurposing a machine.
-
-## Checks
-
-Run the local checks with Python 3, Git, Zsh and mise installed.
-
-```sh
-python3 -m unittest discover -s tests -v
-python3 tests/check_migration.py
-```
-
-These checks use disposable homes, local Git repositories and placeholder secrets. They cover adoption, updates, saved profiles, the four OS/profile combinations, permissions, shell startup, migration conflicts and repeated application. They do not install system packages or access a real vault.
-
-For an optional networked test, run `bash tests/linux-smoke.sh` with Docker. It installs the complete work toolset in a disposable Debian container and repeats the install using the saved profile. It needs no host home mount or 1Password credentials.
