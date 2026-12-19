@@ -1,3 +1,6 @@
+[bootstrap.user]
+login_shell = "zsh"
+
 [bootstrap.hooks.pre-packages]
 description = "Prepare the AUR on Arch"
 run = 'sh "$HOME/.config/mise/scripts/setup-aur.sh"'

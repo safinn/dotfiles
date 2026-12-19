@@ -41,7 +41,7 @@ class NativeDeploymentTest(unittest.TestCase):
         self.mise("dot", "apply")
         for name in ("alpha", "beta", "pstack-poteto-mode"):
             self.assertTrue((skills / name / "SKILL.md").is_symlink(), name)
-        for name in ("karpathy-guidelines", "fix-merge-conflicts",
+        for name in ("karpathy-guidelines", "diagram-design", "deslop", "fix-merge-conflicts",
                      "thermo-nuclear-code-quality-review"):
             self.assertTrue((skills / name).is_symlink(), name)
             self.assertTrue((skills / name / "SKILL.md").is_file(), name)
@@ -66,28 +66,6 @@ class NativeDeploymentTest(unittest.TestCase):
         self.mise("dot", "apply", success=False)
         self.assertEqual(target.read_text(), "local edits")
         self.assertFalse(target.parent.is_symlink())
-
-    def test_migration_lists_then_backs_up_only_conflicting_copies(self):
-        skills = self.home / ".agents/skills"
-        for name in ("local", "alpha", "karpathy-guidelines"):
-            put(skills / name / "SKILL.md", f"local {name}")
-        cmd = ["bash", str(REPO / "scripts/migrate-skills.sh")]
-        preview = subprocess.run(cmd, cwd=self.home, env=self.env, check=True,
-                                 capture_output=True, text=True)
-        self.assertIn("alpha", preview.stdout)
-        self.assertIn("karpathy-guidelines", preview.stdout)
-        self.assertEqual((skills / "alpha/SKILL.md").read_text(), "local alpha")
-        subprocess.run(cmd + ["--backup"], cwd=self.home, env=self.env,
-                       check=True, capture_output=True)
-        self.mise("dot", "apply")
-        subprocess.run(cmd + ["--backup"], cwd=self.home, env=self.env,
-                       check=True, capture_output=True)
-        backup, = (self.home / ".local/share").glob("skills-backup.*")
-        self.assertEqual((backup / "alpha/SKILL.md").read_text(), "local alpha")
-        self.assertEqual((backup / "karpathy-guidelines/SKILL.md").read_text(), "local karpathy-guidelines")
-        self.assertEqual((skills / "local/SKILL.md").read_text(), "local local")
-        self.assertTrue((skills / "alpha/SKILL.md").is_symlink())
-        self.assertTrue((skills / "karpathy-guidelines").is_symlink())
 
     def test_edited_managed_copy_is_preserved_without_a_terminal(self):
         self.mise("dot", "apply")
@@ -118,7 +96,7 @@ class NativeDeploymentTest(unittest.TestCase):
 
     def test_bootstrap_selects_zsh_in_preview_and_runs_completion_dependency(self):
         before = json.loads(self.mise("bootstrap", "user", "status", "--json").stdout)
-        self.assertEqual(before["login_shell"]["shell"], "zsh")
+        self.assertEqual(before["login_shell"]["shell"], "/bin/zsh")
         self.mise("bootstrap", "--only", "user", "--dry-run")
         after = json.loads(self.mise("bootstrap", "user", "status", "--json").stdout)
         self.assertEqual(after["login_shell"]["current"], before["login_shell"]["current"])

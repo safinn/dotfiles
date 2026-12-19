@@ -36,7 +36,8 @@ def external_fixtures(home):
         put(external / f"mattpocock-skills/skills/{category}/README.md", category)
     put(external / "zsh-completions/src/_fixture", "# fixture")
     put(external / "andrej-karpathy-skills/skills/karpathy-guidelines/SKILL.md", "karpathy")
-    for name in ("fix-merge-conflicts", "thermo-nuclear-code-quality-review"):
+    put(external / "diagram-design/skills/diagram-design/SKILL.md", "diagram")
+    for name in ("deslop", "fix-merge-conflicts", "thermo-nuclear-code-quality-review"):
         put(external / "cursor-plugins/cursor-team-kit/skills" / name / "SKILL.md", name)
     for name in STARTER_FILES:
         put(external / "lazyvim-starter" / name, f"starter {name}\n")

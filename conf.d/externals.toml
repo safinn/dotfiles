@@ -3,10 +3,13 @@
 "~/.local/share/mise-externals/mattpocock-skills" = { url = "https://github.com/mattpocock/skills.git" }
 "~/.local/share/mise-externals/andrej-karpathy-skills" = { url = "https://github.com/multica-ai/andrej-karpathy-skills.git" }
 "~/.local/share/mise-externals/cursor-plugins" = { url = "https://github.com/cursor/plugins.git" }
+"~/.local/share/mise-externals/diagram-design" = { url = "https://github.com/cathrynlavery/diagram-design.git" }
 
 [dotfiles]
 "~/.claude/skills" = { source = "~/.agents/skills", mode = "symlink", depends = ["pstack", "productivity", "engineering"] }
 "~/.agents/skills/karpathy-guidelines" = { source = "~/.local/share/mise-externals/andrej-karpathy-skills/skills/karpathy-guidelines", mode = "symlink" }
+"~/.agents/skills/diagram-design" = { source = "~/.local/share/mise-externals/diagram-design/skills/diagram-design", mode = "symlink" }
+"~/.agents/skills/deslop" = { source = "~/.local/share/mise-externals/cursor-plugins/cursor-team-kit/skills/deslop", mode = "symlink" }
 "~/.agents/skills/fix-merge-conflicts" = { source = "~/.local/share/mise-externals/cursor-plugins/cursor-team-kit/skills/fix-merge-conflicts", mode = "symlink" }
 "~/.agents/skills/thermo-nuclear-code-quality-review" = { source = "~/.local/share/mise-externals/cursor-plugins/cursor-team-kit/skills/thermo-nuclear-code-quality-review", mode = "symlink" }
 

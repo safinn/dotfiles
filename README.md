@@ -77,7 +77,7 @@ External repositories live under `~/.local/share/mise-externals` and refresh exp
 ## Migrating an existing machine
 
 1. Back up any existing `~/.config/mise` before first adoption. A populated, unrelated directory blocks adoption. Keep your old chezmoi checkout until verification is complete. Review existing `~/.config/fnox/config.toml`, Git and SSH files before replacing them.
-2. If you have copied skills, use the launcher with `--only repos` first. Run `bash ~/.config/mise/scripts/migrate-skills.sh` to list conflicting copies. Review the list before using `bash ~/.config/mise/scripts/migrate-skills.sh --backup`. This moves the listed directories, including any local edits, to a new private backup under `~/.local/share`. Other names and existing managed links stay in place.
+2. For existing skills, run the launcher with `--only repos` first. Compare any conflicting copies in `~/.agents/skills` with the sources in [conf.d/externals.toml](conf.d/externals.toml). Move those copies to a private backup outside the skills directory. Leave unrelated skills and working links in place.
 3. Run the launcher with the same profile for full setup. Review any conflicts instead of forcing replacements. To recover an old skill, remove or exclude its managed declaration, remove only the managed links for that name, and restore the backed-up directory into an empty destination.
 
 A profile determines what gets applied. Switching profiles does not uninstall previous apps or delete previously written private files. Review those explicitly when repurposing a machine.

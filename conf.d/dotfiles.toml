@@ -1,6 +1,3 @@
-[bootstrap.user]
-login_shell = "zsh"
-
 [dotfiles]
 "~/.zshrc" = { source = "../files/zsh/zshrc", mode = "copy" }
 "~/completions.zsh" = { source = "../files/zsh/completions.zsh", mode = "copy" }

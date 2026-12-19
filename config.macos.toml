@@ -1,3 +1,7 @@
+[bootstrap.user]
+# The system shell is already listed in /etc/shells even with Homebrew first on PATH.
+login_shell = "/bin/zsh"
+
 [dotfiles]
 "~/.config/git/signing-os" = { source = "files/git/signing-macos", mode = "copy" }
 "~/.ssh/agent.conf" = { source = "files/ssh/agent-macos", mode = "copy", permissions = "0600" }
