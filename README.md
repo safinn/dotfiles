@@ -1,69 +1,96 @@
-# dotfiles
+# Dotfiles
 
-Managed by [chezmoi](https://www.chezmoi.io).
+One [mise bootstrap](https://mise.jdx.dev/bootstrap.html) configuration for personal and work machines. Choose the profile once. Mise detects the operating system.
 
-## Setting up a new machine
+## New machine
 
-1. Run the bootstrap script, which installs mise, then op (1Password CLI) and
-   chezmoi via mise, and clones this repo:
+Run in an interactive terminal with Bash and curl. Use `work` in place of `personal` for a work machine.
 
-   ```sh
-   sh -c "$(curl -fsSL https://raw.githubusercontent.com/safinn/dotfiles/main/bootstrap.sh)"
-   ```
+```sh
+curl -fsSL https://raw.githubusercontent.com/safinn/dotfiles/main/bootstrap.sh | bash -s -- personal
+```
 
-   `chezmoi init` asks `personal machine?` once and remembers the answer.
-   Both machine types read their git signing key from 1Password (Private
-   vault on personal, Employee vault on work). Personal machines also get
-   the 1Password-backed private ssh hosts and aerospace (macOS only); work
-   machines get the work app set instead.
+To install **only apps and tools**, without signing in to 1Password, deploying dotfiles or changing the login shell, use this instead.
 
-2. Sign in to 1Password so chezmoi templates can read secrets:
-   - with the 1Password app: enable Settings -> Developer -> Integrate with 1Password CLI
-   - CLI only: `op account add` (needs your Secret Key)
+```sh
+curl -fsSL https://raw.githubusercontent.com/safinn/dotfiles/main/bootstrap.sh | bash -s -- work --only packages,tools
+```
 
-3. Apply the dotfiles and install the remaining tools:
+These URLs use the published `main` branch. For a local test of a **committed** checkout on a fresh machine, run `DOTFILES_REPO="$PWD" bash bootstrap.sh personal`. Mise clones that Git repository, so uncommitted edits are excluded. An existing active checkout can run its own `bash bootstrap.sh personal` directly.
 
-   ```sh
-   chezmoi apply && mise install
-   ```
+The launcher installs mise 2026.12.7 if needed, keeps newer versions, and tries to upgrade older standalone copies. If a package manager owns an older mise, upgrade it there. Git is needed for cloning. Mise can offer to install prerequisites. Package installation may require administrator approval.
 
-## Packages
+Mise [adopts the repository](https://mise.jdx.dev/cli/bootstrap.html) at `~/.config/mise`. The selected profile is saved in the ignored `miserc.local.toml`. Full setup selects Zsh. Open a new login session when it finishes. After a packages-only setup, use `~/.local/bin/mise` if the newly installed binary isn't on PATH yet.
 
-App installs are driven by `.chezmoidata/packages.toml`: one `[[packages]]`
-row per app. `brew`/`cask`/`tap` name the darwin package, `arch` the linux
-one; a missing field means the app isn't installed on that OS. `scope`
-limits a row to `personal` or `work` machines; omitted means everyone.
-The install scripts (`run_onchange_*-install-packages.sh.tmpl`) render from
-this data, so adding an app is one row — and because the rendered script
-text changes, the installers re-run on the next `chezmoi apply`.
+### 1Password
 
-Dev runtimes and CLI tools are versioned by mise (`dot_config/mise/config.toml`),
-not here; the apt/dnf fallback in the linux script is a hardcoded bootstrap
-minimum (`zsh`, `git`).
+Full setup prepares the CLI and fnox before deploying files. It reuses a valid session or prompts for sign-in. For multiple accounts, select one with `OP_ACCOUNT`. The launcher keeps the session in the setup process. A later apply needs an authenticated CLI. To finish setup after installing only packages, run `bash ~/.config/mise/bootstrap.sh work` with the same profile.
 
-## Agent skills
+Sign in to the desktop app and enable its [SSH agent](https://developer.1password.com/docs/ssh/get-started/) for SSH and Git signing. Enable CLI integration to use desktop authentication. CLI sign-in alone does not start the agent.
 
-Skills for coding agents live in `~/.agents/skills`, with `~/.claude/skills`
-symlinked to it so every skill is available in every harness. They are pulled
-from public repos ([mattpocock/skills](https://github.com/mattpocock/skills),
-[andrej-karpathy-skills](https://github.com/multica-ai/andrej-karpathy-skills),
-[cursor-team-kit](https://github.com/cursor/plugins)) as chezmoi externals
-(`.chezmoiexternal.toml`). Updates land on `chezmoi apply`: the downloaded
-archives are cached for a week, so apply picks up upstream changes at most
-weekly, or immediately with `chezmoi apply --refresh-externals`. Hand-installed skills in `~/.agents/skills`
-are left alone but won't sync across machines.
+## Everyday commands
 
-## Completions
+Run from your home directory to avoid picking up a project's mise configuration.
 
-Zsh completion setup lives in `completions.zsh` and pulls from two places, both
-on `fpath`:
+| Goal | Command |
+| --- | --- |
+| Apply the current checkout | `mise bootstrap` |
+| Pull configuration and external repos, then apply | `mise bootstrap --update` |
+| Install missing apps and tools | `mise bootstrap --only packages,tools` |
+| Install and upgrade apps and tools | `mise bootstrap --only packages,tools --upgrade` |
+| Preview changes | `mise bootstrap --dry-run` |
+| Apply dotfiles using existing checkouts | `mise dot apply` |
+| Install CLI tools only | `mise install` |
+| Refresh external repos and deploy their files | `mise bootstrap repos update && mise dot apply` |
+| Regenerate Zsh completions | `mise run completions` |
 
-- `~/.zsh/zsh-completions` — [zsh-users/zsh-completions](https://github.com/zsh-users/zsh-completions),
-  managed as a chezmoi external (`.chezmoiexternal.toml`). Refreshed weekly, or
-  on demand with `chezmoi apply --refresh-externals`.
-- `~/.zsh/completions` — our own completion files, managed in
-  `dot_zsh/completions/`. Add a new tool by dropping a `_toolname` file there,
-  e.g. `mise completions zsh > dot_zsh/completions/_mise`.
+Use `--only packages` for applications alone. It runs the Arch prerequisite hook. The lower-level `mise bootstrap packages apply` skips that hook. Previewing third-party taps such as Aerospace can require Ruby 3. A preview of secret-backed files may require an existing session.
 
-If a newly added completion doesn't kick in, delete the compinit cache with
-`rm ~/.zcompdump` and start a new shell.
+## What gets installed
+
+| Platform | Both profiles | Personal additions | Work additions |
+| --- | --- | --- | --- |
+| macOS | Git, Zsh, btop, 1Password, Nerd Font, VS Code, WezTerm, LazyVim starter | Firefox, Itsycal, Aerospace | Chrome, Docker Desktop, Bruno, DBeaver |
+| Arch | Git, Zsh, btop, 1Password, Nerd Font, VS Code, WezTerm nightly | Firefox | Docker, Bruno, DBeaver |
+| apt or dnf Linux | Git and Zsh | Shared CLI tools and personal files | Shared CLI tools and work files |
+
+All platforms get the shared mise tools. Work adds AWS CLI and Sentry CLI. Personal adds private SSH hosts. The Git signing public key comes from the selected 1Password vault. Private keys stay in 1Password. Linux keeps its existing Neovim configuration and installs the libatomic runtime needed by Node. On apt and dnf systems, install the desktop app separately if using the agent.
+
+Mise manages macOS formulae and casks directly. Review an existing Homebrew installation before adopting it. Arch uses pacman and yay or paru. If neither helper is present, the hook builds yay-bin as the current user. Use a regular user with sudo access. Initialising missing pacman databases also performs a system upgrade.
+
+## Where to make changes
+
+| Change | File |
+| --- | --- |
+| Shared CLI tool or version | [config.toml](config.toml) |
+| Profile-specific tools and files | [config.personal.toml](config.personal.toml), [config.work.toml](config.work.toml) |
+| Operating system settings | [config.macos.toml](config.macos.toml), [config.linux.toml](config.linux.toml) |
+| Application | [conf.d/packages.toml](conf.d/packages.toml) |
+| Common file or shell setup | [conf.d/dotfiles.toml](conf.d/dotfiles.toml) and [files/](files/) |
+| Git signing and 1Password references | [conf.d/secrets.toml](conf.d/secrets.toml) and [files/fnox/](files/fnox/) |
+| Skills, completions and external checkouts | [conf.d/externals.toml](conf.d/externals.toml) |
+
+Add a shared tool with `mise use --path ~/.config/mise/config.toml TOOL`. Keep machine-specific requests in the ignored `config.local.toml`. New `mise use --global` requests default there. Updating an existing tool can edit its original declaration.
+
+External repositories live under `~/.local/share/mise-externals` and refresh explicitly with `--update`. Save changes in those checkouts before updating. macOS seeds missing LazyVim files and preserves existing edits and generated files. The theme is a managed copy. The customised pstack snapshot stays pinned in [vendor/](vendor/) with its licences. It does not follow upstream automatically. Native Codex agent setup is separate.
+
+## Migrating an existing machine
+
+1. Back up any existing `~/.config/mise` before first adoption. A populated, unrelated directory blocks adoption. Keep your old chezmoi checkout until verification is complete. Review existing `~/.config/fnox/config.toml`, Git and SSH files before replacing them.
+2. If you have copied skills, use the launcher with `--only repos` first. Run `bash ~/.config/mise/scripts/migrate-skills.sh` to list conflicting copies. Review the list before using `bash ~/.config/mise/scripts/migrate-skills.sh --backup`. This moves the listed directories, including any local edits, to a new private backup under `~/.local/share`. Other names and existing managed links stay in place.
+3. Run the launcher with the same profile for full setup. Review any conflicts instead of forcing replacements. To recover an old skill, remove or exclude its managed declaration, remove only the managed links for that name, and restore the backed-up directory into an empty destination.
+
+A profile determines what gets applied. Switching profiles does not uninstall previous apps or delete previously written private files. Review those explicitly when repurposing a machine.
+
+## Checks
+
+Run the local checks with Python 3, Git, Zsh and mise installed.
+
+```sh
+python3 -m unittest discover -s tests -v
+python3 tests/check_migration.py
+```
+
+These checks use disposable homes, local Git repositories and placeholder secrets. They cover adoption, updates, saved profiles, the four OS/profile combinations, permissions, shell startup, migration conflicts and repeated application. They do not install system packages or access a real vault.
+
+For an optional networked test, run `bash tests/linux-smoke.sh` with Docker. It installs the complete work toolset in a disposable Debian container and repeats the install using the saved profile. It needs no host home mount or 1Password credentials.

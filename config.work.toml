@@ -1,0 +1,7 @@
+[tools]
+awscli = "latest"
+"github:getsentry/cli" = { version = "latest", bin = "sentry", matching_regex = "^sentry-(darwin|linux)-(arm64|x64)$" }
+
+[dotfiles]
+"~/.config/fnox/config.toml" = { source = "files/fnox/work.toml", mode = "copy", permissions = "0600" }
+"~/.ssh/config" = { source = "files/ssh/config-work", mode = "copy", permissions = "0600", depends = ["~/.ssh/agent.conf"] }

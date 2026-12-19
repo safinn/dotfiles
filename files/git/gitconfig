@@ -1,0 +1,18 @@
+[user]
+  name = Dimitris
+  email = safinn@users.noreply.github.com
+  signingkey = ~/.ssh/git-signing.pub
+[init]
+  defaultBranch = main
+[gpg]
+  format = ssh
+[include]
+  path = ~/.config/git/signing-os
+[commit]
+  gpgsign = true
+[core]
+  editor = nvim
+[alias]
+  st = status
+  co = checkout
+  pushf = push -f

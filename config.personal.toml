@@ -1,0 +1,4 @@
+[dotfiles]
+"~/.config/fnox/config.toml" = { source = "files/fnox/personal.toml", mode = "copy", permissions = "0600" }
+"~/.ssh/private-hosts" = { mode = "fnox", depends = ["~/.config/fnox/config.toml"] }
+"~/.ssh/config" = { source = "files/ssh/config-personal", mode = "copy", permissions = "0600", depends = ["~/.ssh/private-hosts", "~/.ssh/agent.conf"] }

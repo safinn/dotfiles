@@ -1,0 +1,5 @@
+[providers.op]
+type = "1password"
+
+[files]
+"~/.ssh/git-signing.pub" = { provider = "op", value = "op://Employee/Github RL Signing Key/public key" }

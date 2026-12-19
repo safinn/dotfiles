@@ -1,0 +1,7 @@
+[bootstrap.hooks.pre-packages]
+description = "Prepare the AUR on Arch"
+run = 'sh "$HOME/.config/mise/scripts/setup-aur.sh"'
+
+[dotfiles]
+"~/.config/git/signing-os" = { source = "files/git/signing-linux", mode = "copy" }
+"~/.ssh/agent.conf" = { source = "files/ssh/agent-linux", mode = "copy", permissions = "0600" }

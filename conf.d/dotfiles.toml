@@ -1,0 +1,16 @@
+[bootstrap.user]
+login_shell = "zsh"
+
+[dotfiles]
+"~/.zshrc" = { source = "../files/zsh/zshrc", mode = "copy" }
+"~/completions.zsh" = { source = "../files/zsh/completions.zsh", mode = "copy" }
+"~/.docker/daemon.json" = { source = "../files/docker/daemon.json", mode = "copy" }
+"~/.config/starship.toml" = { source = "../files/starship/starship.toml", mode = "copy" }
+"~/.wezterm.lua" = { source = "../files/wezterm/wezterm.lua", mode = "copy" }
+
+[tasks.completions]
+description = "Regenerate mise Zsh completions"
+run = "mise completion zsh --install"
+
+[tasks.bootstrap]
+depends = ["completions"]

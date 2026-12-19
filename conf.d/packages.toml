@@ -1,0 +1,38 @@
+[bootstrap.packages]
+"brew:git" = { os = "macos" }
+"brew:zsh" = { os = "macos" }
+"brew:btop" = { os = "macos" }
+"brew-cask:1password" = { os = "macos" }
+"brew-cask:font-monaspice-nerd-font" = { os = "macos" }
+"brew-cask:visual-studio-code" = { os = "macos" }
+"brew-cask:wezterm" = { os = "macos" }
+"brew-cask:firefox" = { os = "macos", env = "personal" }
+"brew-cask:itsycal" = { os = "macos", env = "personal" }
+"brew-cask:nikitabobko/tap/aerospace" = { os = "macos", env = "personal" }
+"brew-cask:google-chrome" = { os = "macos", env = "work" }
+"brew-cask:docker-desktop" = { os = "macos", env = "work" }
+"brew-cask:bruno" = { os = "macos", env = "work" }
+"brew-cask:dbeaver-community" = { os = "macos", env = "work" }
+
+"pacman:git" = { os = "linux" }
+"pacman:zsh" = { os = "linux" }
+"pacman:btop" = { os = "linux" }
+"pacman:otf-monaspace-nerd" = { os = "linux" }
+"pacman:firefox" = { os = "linux", env = "personal" }
+"pacman:docker" = { os = "linux", env = "work" }
+"pacman:dbeaver" = { os = "linux", env = "work" }
+"aur:1password" = { os = "linux" }
+"aur:visual-studio-code-bin" = { os = "linux" }
+"aur:wezterm-nightly-bin" = { os = "linux" }
+"aur:bruno-bin" = { os = "linux", env = "work" }
+
+# The prebuilt Node runtime needs libatomic on minimal Linux installs.
+"pacman:libatomic" = { os = "linux" }
+"apt:libatomic1" = { os = "linux" }
+"dnf:libatomic" = { os = "linux" }
+
+# Other Linux distributions get the original shell and Git baseline.
+"apt:git" = { os = "linux" }
+"apt:zsh" = { os = "linux" }
+"dnf:git" = { os = "linux" }
+"dnf:zsh" = { os = "linux" }

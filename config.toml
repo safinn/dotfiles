@@ -1,0 +1,36 @@
+min_version = "2026.12.7"
+
+[settings]
+experimental = true
+
+[settings.status]
+missing_tools = "always"
+
+[settings.write_targets]
+tools = "~/.config/mise/config.local.toml"
+
+[tools]
+starship = "latest"
+node = "latest"
+go = "1.27.4"
+gotestsum = "latest"
+eza = "latest"
+fzf = "0.74.0"
+bat = "latest"
+lazygit = "latest"
+lazydocker = "latest"
+ripgrep = "latest"
+fd = "latest"
+jq = "latest"
+pnpm = "latest"
+opentofu = "latest"
+neovim = "0.12.4"
+opencode = "latest"
+watchexec = "latest"
+"aqua:ouch-org/ouch" = "latest"
+usage = "latest"
+gh = "latest"
+golangci-lint = "latest"
+claude-code = "latest"
+1password = "latest"
+fnox = "1.48.0"
